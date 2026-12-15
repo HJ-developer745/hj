@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "balmela": {
+      "config": {
+        ".read": true,
+        ".write": true
+      },
+      "reviews": {
+        ".read": true,
+        "$stallId": {
+          "$reviewId": {
+            ".write": "!data.exists() && newData.hasChildren(['id', 'stallId', 'createdAt']) && newData.child('stallId').isNumber() && newData.child('stallId').val() >= 1 && newData.child('stallId').val() <= 74"
+          }
+        }
+      }
+    }
+  }
+}

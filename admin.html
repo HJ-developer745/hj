@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balmela Admin Portal — Eklavya Public School, Junagadh</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <!-- Local Admin Login Screen (Not connected to Firebase Auth) -->
+  <section id="loginScreen" style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:linear-gradient(135deg, #0f1f36 0%, #162d4c 100%);">
+    <div class="card" style="width:100%; max-width:410px; padding:30px;">
+      <div style="text-align:center; margin-bottom:22px;">
+        <img src="assets/logo.png" alt="Eklavya Public School Logo" style="width:72px; height:72px; border-radius:16px; object-fit:contain; border:1px solid var(--border); padding:4px; margin-bottom:10px;" />
+        <h2 style="margin:0; color:var(--navy-dark); font-size:1.25rem;">Eklavya Public School, Junagadh</h2>
+        <p style="margin:4px 0 0; color:var(--muted); font-size:0.86rem;">Balmela Admin Portal Login</p>
+      </div>
+      <form id="adminLoginForm">
+        <div style="margin-bottom:14px;">
+          <label for="loginEmail" class="form-label">Admin Email</label>
+          <input id="loginEmail" type="email" class="input" placeholder="eklf@bm.com" required />
+        </div>
+        <div style="margin-bottom:18px;">
+          <label for="loginPassword" class="form-label">Password</label>
+          <input id="loginPassword" type="password" class="input" placeholder="Enter admin password" required />
+        </div>
+        <p id="loginError" style="display:none; color:var(--danger); font-size:0.84rem; font-weight:600; margin:0 0 12px;"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to Admin Dashboard</button>
+      </form>
+      <p style="margin:14px 0 0; font-size:0.76rem; color:var(--muted); text-align:center;">
+        Local admin authentication enabled. Firebase is used only for feedback data sync.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Admin Dashboard -->
+  <div id="adminDashboard" style="display:none;">
+    <header class="school-topbar no-print">
+      <div class="school-brand">
+        <img src="assets/logo.png" alt="Eklavya Public School Logo" class="school-logo-corner" />
+        <div class="school-title-wrap">
+          <h1>Eklavya Public School, Junagadh</h1>
+          <p>Balmela 74-Stall Admin &amp; Analytics</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" id="syncNowBtn" class="btn btn-outline btn-sm">↻ Sync Firebase</button>
+        <button type="button" id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <main class="admin-container">
+      <!-- KPI Row -->
+      <div class="kpi-grid no-print">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Reviews</div>
+          <div class="kpi-value" id="kpiTotalReviews">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Overall Avg Rating</div>
+          <div class="kpi-value" id="kpiAvgRating">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Stalls</div>
+          <div class="kpi-value" id="kpiActiveStalls">0 / 74</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Firebase Data Sync</div>
+          <div class="kpi-value" id="kpiSyncStatus" style="font-size:1.25rem;">Local Only</div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="tab-bar no-print">
+        <button type="button" class="tab-btn active" data-tab="data">Stall Data &amp; Excel Export</button>
+        <button type="button" class="tab-btn" data-tab="qr">74 QR Codes &amp; Posters</button>
+        <button type="button" class="tab-btn" data-tab="questions">Review Questions</button>
+        <button type="button" class="tab-btn" data-tab="firebase">Firebase Sync Setup</button>
+      </div>
+
+      <!-- Tab 1: Stall Data & Excel Exports -->
+      <section id="panel_data" class="tab-panel">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+            <div>
+              <h3 style="margin:0; color:var(--navy-dark);">All 74 Stalls Feedback &amp; Excel Export</h3>
+              <p style="margin:2px 0 0; font-size:0.84rem; color:var(--muted);">Export each stall separately, download all 74 Excel files as a ZIP, or combine all 74 stalls into one Master Excel file.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" id="exportMasterBtn" class="btn btn-navy btn-sm">⬇ Master Excel (All 74 in 1 File)</button>
+              <button type="button" id="exportAllZipBtn" class="btn btn-primary btn-sm">⬇ All 74 Separate Excels (.ZIP)</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <input id="stallSearchInput" type="text" class="input" placeholder="Search stall # or name (e.g., Stall 05, Science)..." style="max-width:360px;" />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stall #</th>
+                  <th>Stall Name</th>
+                  <th>Category</th>
+                  <th>Reviews</th>
+                  <th>Avg Rating</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="stallsDataBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 74 QR Codes -->
+      <section id="panel_qr" class="tab-panel" style="display:none;">
+        <div class="card no-print">
+          <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px;">
+            <div style="flex:1; min-width:260px;">
+              <label for="qrBaseUrlInput" class="form-label">Visitor Review Page URL (used inside all 74 QR codes)</label>
+              <input id="qrBaseUrlInput" type="url" class="input" placeholder="https://your-domain.com/review.html" />
+            </div>
+            <div style="min-width:200px;">
+              <label for="qrSearchInput" class="form-label">Filter Stalls</label>
+              <input id="qrSearchInput" type="text" class="input" placeholder="Search stall # or name..." />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" id="refreshQrsBtn" class="btn btn-outline">Update QR URLs</button>
+              <button type="button" id="printAllQrsBtn" class="btn btn-primary">🖨 Print All 74 QR Posters</button>
+            </div>
+          </div>
+        </div>
+        <div id="qrGrid" class="qr-grid"></div>
+      </section>
+
+      <!-- Tab 3: Question Builder -->
+      <section id="panel_questions" class="tab-panel" style="display:none;">
+        <div class="card">
+          <h3 style="margin:0 0 12px; color:var(--navy-dark);">Add New Review Question</h3>
+          <form id="addQuestionForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; align-items:end;">
+            <div>
+              <label for="newQText" class="form-label">Question Text</label>
+              <input id="newQText" type="text" class="input" placeholder="e.g., How was the hygiene & cleanliness?" required />
+            </div>
+            <div>
+              <label for="newQType" class="form-label">Answer Type</label>
+              <select id="newQType" class="select">
+                <option value="rating">5-Star Rating</option>
+                <option value="choice">Multiple Choice</option>
+                <option value="yesno">Yes / No</option>
+                <option value="text">Text Comment</option>
+              </select>
+            </div>
+            <div id="newQOptionsWrap" style="display:none;">
+              <label for="newQOptions" class="form-label">Options (comma-separated)</label>
+              <input id="newQOptions" type="text" class="input" placeholder="Excellent, Good, Average" />
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.88rem; font-weight:600; cursor:pointer;">
+                <input id="newQRequired" type="checkbox" checked /> Required
+              </label>
+              <button type="submit" class="btn btn-primary">Add Question</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 12px; color:var(--navy-dark);">Active Visitor Review Questions</h3>
+          <div id="questionsBuilderList"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Firebase Sync Setup -->
+      <section id="panel_firebase" class="tab-panel" style="display:none;">
+        <div class="card" style="max-width:720px;">
+          <h3 style="margin:0 0 8px; color:var(--navy-dark);">Firebase Realtime Database Sync</h3>
+          <p style="margin:0 0 16px; color:var(--muted); font-size:0.9rem;">
+            Connect your Firebase Realtime Database URL so all 74 stalls' visitor reviews, stall names, and custom questions sync in real time. Login remains local and is never connected to Firebase Auth.
+          </p>
+          <form id="firebaseConfigForm">
+            <label for="firebaseUrlInput" class="form-label">Firebase Realtime Database URL</label>
+            <input id="firebaseUrlInput" type="url" class="input" placeholder="https://your-project-default-rtdb.firebaseio.com" style="margin-bottom:14px;" />
+            <button type="submit" class="btn btn-navy">Save &amp; Sync with Firebase</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Stall Reviews Modal -->
+  <div id="reviewsModal" style="display:none; position:fixed; inset:0; background:rgba(15,31,54,0.6); z-index:90; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="width:100%; max-width:640px; max-height:85vh; display:flex; flex-direction:column; margin:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <h3 id="modalStallTitle" style="margin:0; color:var(--navy-dark);">Stall Reviews</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-outline btn-sm">✕ Close</button>
+      </div>
+      <div id="modalReviewsBody" style="overflow-y:auto; padding:14px 0; flex:1;"></div>
+      <div style="padding-top:12px; border-top:1px solid var(--border); text-align:right;">
+        <button type="button" id="modalExportStallBtn" class="btn btn-success btn-sm">⬇ Export This Stall (.xlsx)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/firebase-sync.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

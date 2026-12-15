@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balmela Stall Feedback — Eklavya Public School, Junagadh</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Corner School Logo & Header -->
+  <header class="school-topbar">
+    <div class="school-brand">
+      <img src="assets/logo.png" alt="Eklavya Public School Logo" class="school-logo-corner" />
+      <div class="school-title-wrap">
+        <h1>Eklavya Public School, Junagadh</h1>
+        <p>Balmela Visitor Feedback Portal</p>
+      </div>
+    </div>
+    <span id="stallBadge" style="background:rgba(255,255,255,0.16); padding:6px 12px; border-radius:999px; font-size:0.8rem; font-weight:700; white-space:nowrap;">
+      Stall #01 of 74
+    </span>
+  </header>
+
+  <!-- 16:9 School Balmela Banner -->
+  <section class="banner-wrapper">
+    <div class="banner-16-9">
+      <img src="assets/banner.png" alt="Eklavya Public School Balmela Banner" />
+      <div class="banner-overlay">
+        <span class="banner-badge">Annual Balmela Celebration</span>
+        <h2 id="stallTitle">Stall 01</h2>
+        <p id="stallCategory" style="margin:4px 0 0; font-size:0.88rem; color:#fde68a; font-weight:600;">Balmela Exhibition</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visitor Feedback Form -->
+  <main class="visitor-container">
+    <div class="card" id="reviewFormCard">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border);">
+        <div>
+          <h3 style="margin:0; font-size:1.1rem; color:var(--navy-dark);">Share Your Feedback</h3>
+          <p style="margin:2px 0 0; font-size:0.84rem; color:var(--muted);">Your review encourages our young innovators!</p>
+        </div>
+        <div style="min-width:190px;">
+          <label for="stallQuickSelect" style="display:block; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:3px;">Selected Stall</label>
+          <select id="stallQuickSelect" class="select" style="padding:7px 10px; font-size:0.85rem;"></select>
+        </div>
+      </div>
+
+      <form id="visitorReviewForm">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-bottom:20px;">
+          <div>
+            <label for="visitorName" class="form-label">Your Name (Optional)</label>
+            <input id="visitorName" type="text" class="input" placeholder="e.g., Rajesh Patel" maxlength="80" />
+          </div>
+          <div>
+            <label for="visitorRole" class="form-label">Visitor Type</label>
+            <select id="visitorRole" class="select">
+              <option value="Parent / Guardian">Parent / Guardian</option>
+              <option value="Student">Student</option>
+              <option value="Guest / Alumni">Guest / Alumni</option>
+              <option value="Teacher / Judge">Teacher / Judge</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="questionsContainer"></div>
+
+        <button type="submit" id="submitReviewBtn" class="btn btn-primary" style="width:100%; padding:14px; font-size:1rem;">
+          Submit Feedback
+        </button>
+      </form>
+    </div>
+
+    <!-- Thank You Screen -->
+    <div class="card" id="thankYouCard" style="display:none; text-align:center; padding:36px 22px;">
+      <div style="width:64px; height:64px; margin:0 auto 14px; border-radius:50%; background:#dcfce7; color:#16a34a; display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:800;">
+        ✓
+      </div>
+      <h2 style="margin:0 0 8px; color:var(--navy-dark);">Thank You for Visiting!</h2>
+      <p id="thankYouSyncNote" style="margin:0 0 22px; color:var(--muted); font-size:0.95rem;">
+        Your feedback has been recorded.
+      </p>
+      <button type="button" id="submitAnotherBtn" class="btn btn-navy">
+        Submit Another Review
+      </button>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/firebase-sync.js"></script>
+  <script src="js/review.js"></script>
+</body>
+</html>
