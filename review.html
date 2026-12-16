@@ -74,103 +74,90 @@
 
     <!-- Visitor Review Form -->
     <form id="reviewForm" class="space-y-4" novalidate>
-      <!-- Locked Auto-Detected Stall Display (Non-Editable) -->
-      <div class="bg-blue-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Auto-Detected Stall (Locked)</p>
-          <p class="text-lg sm:text-xl font-extrabold mt-0.5" id="stallDisplayHeading">Stall #1</p>
+      <!-- Google Forms-style Page Progress -->
+      <div class="bg-white rounded-xl px-4 py-3 border border-slate-200 shadow-sm flex items-center justify-between gap-4">
+        <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="pageProgressBar" class="h-full bg-blue-900 transition-all duration-300" style="width: 50%"></div>
         </div>
-        <span class="px-3 py-1 rounded-lg bg-white/15 text-xs font-semibold border border-white/20">
-          Cannot be edited
-        </span>
+        <span id="pageProgressLabel" class="text-xs font-bold text-slate-600 whitespace-nowrap">Page 1 of 2</span>
       </div>
 
-      <!-- Q1: Full Name -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-        <label for="fullName" class="block text-sm sm:text-base font-semibold text-slate-900">
-          Full Name <span class="text-rose-600">*</span>
-        </label>
-        <input
-          id="fullName"
-          name="fullName"
-          type="text"
-          required
-          autocomplete="name"
-          placeholder="Enter your full name"
-          class="mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-800 focus:border-blue-800 transition"
-        />
-        <p id="errFullName" class="hidden mt-2 text-xs font-medium text-rose-600">Please enter your full name.</p>
-      </div>
+      <!-- PAGE 1: Core Bal Mela Questions -->
+      <div id="formPage1" class="space-y-4">
+        <!-- Locked Auto-Detected Stall Display (Non-Editable) -->
+        <div class="bg-blue-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Auto-Detected Stall (Locked)</p>
+            <p class="text-lg sm:text-xl font-extrabold mt-0.5" id="stallDisplayHeading">Stall #1</p>
+          </div>
+          <span class="px-3 py-1 rounded-lg bg-white/15 text-xs font-semibold border border-white/20">
+            Cannot be edited
+          </span>
+        </div>
 
-      <!-- Q2: Mobile Number (Strictly 10 digits) -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-        <div class="flex items-center justify-between gap-2">
-          <label for="mobileNumber" class="block text-sm sm:text-base font-semibold text-slate-900">
-            Mobile Number <span class="text-rose-600">*</span>
+        <!-- Q1: Full Name -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <label for="fullName" class="block text-sm sm:text-base font-semibold text-slate-900">
+            Full Name <span class="text-rose-600">*</span>
           </label>
-          <span id="mobileCounter" class="text-xs font-semibold text-slate-500">0 / 10 digits</span>
+          <input id="fullName" name="fullName" type="text" required autocomplete="name" placeholder="Enter your full name" class="mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-800" />
+          <p id="errFullName" class="hidden mt-2 text-xs font-medium text-rose-600">Please enter your full name.</p>
         </div>
-        <p class="text-xs text-slate-500 mt-1">Enter exactly 10 digits (not less, not more).</p>
-        <input
-          id="mobileNumber"
-          name="mobileNumber"
-          type="tel"
-          inputmode="numeric"
-          maxlength="10"
-          required
-          placeholder="e.g. 9876543210"
-          class="mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-800 focus:border-blue-800 transition"
-        />
-        <p id="errMobile" class="hidden mt-2 text-xs font-medium text-rose-600">Mobile number must be exactly 10 digits.</p>
-      </div>
 
-      <!-- Q3: Rating out of 10 -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-        <label class="block text-sm sm:text-base font-semibold text-slate-900">
-          Rate your experience of EPS Bal Mela 2026 out of 10 <span class="text-rose-600">*</span>
-        </label>
-        <div class="mt-4 grid grid-cols-5 sm:grid-cols-10 gap-2" id="ratingGrid"></div>
-        <div class="mt-2 flex justify-between text-[11px] font-medium text-slate-500">
-          <span>1 (Needs Improvement)</span>
-          <span>10 (Outstanding)</span>
+        <!-- Q2: Mobile Number (Strictly 10 digits) -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between gap-2">
+            <label for="mobileNumber" class="block text-sm sm:text-base font-semibold text-slate-900">
+              Mobile Number <span class="text-rose-600">*</span>
+            </label>
+            <span id="mobileCounter" class="text-xs font-semibold text-slate-500">0 / 10 digits</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Enter exactly 10 digits (not less, not more).</p>
+          <input id="mobileNumber" name="mobileNumber" type="tel" inputmode="numeric" maxlength="10" required placeholder="e.g. 9876543210" class="mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-800" />
+          <p id="errMobile" class="hidden mt-2 text-xs font-medium text-rose-600">Mobile number must be exactly 10 digits.</p>
         </div>
-        <p id="errRating" class="hidden mt-2 text-xs font-medium text-rose-600">Please select a rating from 1 to 10.</p>
+
+        <!-- Q3: Rating out of 10 -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <label class="block text-sm sm:text-base font-semibold text-slate-900">
+            Rate your experience of EPS Bal Mela 2026 out of 10 <span class="text-rose-600">*</span>
+          </label>
+          <div class="mt-4 grid grid-cols-5 sm:grid-cols-10 gap-2" id="ratingGrid"></div>
+          <div class="mt-2 flex justify-between text-[11px] font-medium text-slate-500">
+            <span>1 (Needs Improvement)</span>
+            <span>10 (Outstanding)</span>
+          </div>
+          <p id="errRating" class="hidden mt-2 text-xs font-medium text-rose-600">Please select a rating from 1 to 10.</p>
+        </div>
+
+        <!-- Q4: What did you like the most @ Bal Mela? -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <label for="mostLiked" class="block text-sm sm:text-base font-semibold text-slate-900">
+            What did you like the most @ Bal Mela? <span class="text-rose-600">*</span>
+          </label>
+          <textarea id="mostLiked" name="mostLiked" rows="3" required placeholder="Share what you enjoyed most at this stall and Bal Mela..." class="mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-800"></textarea>
+          <p id="errMostLiked" class="hidden mt-2 text-xs font-medium text-rose-600">Please share what you liked the most.</p>
+        </div>
       </div>
 
-      <!-- Q4: What did you like the most @ Bal Mela? -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-        <label for="mostLiked" class="block text-sm sm:text-base font-semibold text-slate-900">
-          What did you like the most @ Bal Mela? <span class="text-rose-600">*</span>
-        </label>
-        <textarea
-          id="mostLiked"
-          name="mostLiked"
-          rows="3"
-          required
-          placeholder="Share what you enjoyed most at this stall and Bal Mela..."
-          class="mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-800 focus:border-blue-800 transition"
-        ></textarea>
-        <p id="errMostLiked" class="hidden mt-2 text-xs font-medium text-rose-600">Please share what you liked the most.</p>
-      </div>
+      <!-- PAGE 2+ : Dynamic Sections & Custom Questions -->
+      <div id="dynamicSectionContainer" class="hidden space-y-4"></div>
 
-      <!-- Dynamic Questions Added by Admin -->
-      <div id="dynamicQuestionsContainer" class="space-y-4"></div>
-
-      <!-- Submit & Clear -->
+      <!-- Navigation & Submit Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <button
-          type="submit"
-          id="submitBtn"
-          class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm shadow-md transition disabled:opacity-60"
-        >
-          Submit Feedback
-        </button>
-        <button
-          type="button"
-          id="clearFormBtn"
-          class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition"
-        >
-          Clear Form
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="prevPageBtn" class="hidden px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-sm transition">
+            Back
+          </button>
+          <button type="button" id="nextPageBtn" class="px-7 py-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm shadow-md transition">
+            Next
+          </button>
+          <button type="submit" id="submitBtn" class="hidden px-8 py-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm shadow-md transition disabled:opacity-60">
+            Submit
+          </button>
+        </div>
+        <button type="button" id="clearFormBtn" class="px-5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+          Clear form
         </button>
       </div>
     </form>
@@ -207,7 +194,7 @@
     // live cloud sync across all 74 stalls.
     // =========================================================================
     const FIREBASE_CONFIG = {
-     apiKey: "AIzaSyB9UGZnyb-MLQrM_ayF2vjRPfTo2jL26u8",
+    apiKey: "AIzaSyB9UGZnyb-MLQrM_ayF2vjRPfTo2jL26u8",
     authDomain: "bm2026-a8c48.firebaseapp.com",
     projectId: "bm2026-a8c48",
     storageBucket: "bm2026-a8c48.firebasestorage.app",
@@ -226,6 +213,8 @@
     let selectedRating = null;
     let customQuestions = [];
     let customAnswers = {};
+    let currentPage = 0;
+    let sectionsList = [];
 
     function isFirebaseConfigured() {
       return (
@@ -263,6 +252,48 @@
       return null;
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildSections() {
+      // Page 0 is always the core Google Form fields.
+      // Any custom items before the first explicit section go into Section 2;
+      // explicit section breaks create additional pages.
+      const pages = [{ title: "Basic Details & Rating", description: "", items: [] }];
+      let currentExtra = { title: "Additional Feedback", description: "Please complete this final section and click Submit.", items: [] };
+      let hasExplicitSection = false;
+
+      customQuestions.forEach((item) => {
+        if (item.kind === "section") {
+          if (!hasExplicitSection && currentExtra.items.length > 0) {
+            pages.push(currentExtra);
+          }
+          hasExplicitSection = true;
+          currentExtra = {
+            title: item.text || "Section",
+            description: item.description || "",
+            items: []
+          };
+          pages.push(currentExtra);
+        } else {
+          if (!hasExplicitSection && pages.length === 1) {
+            pages.push(currentExtra);
+          }
+          pages[pages.length - 1].items.push(item);
+        }
+      });
+
+      if (pages.length === 1) {
+        pages.push(currentExtra);
+      }
+      sectionsList = pages;
+    }
+
     function renderRatingButtons() {
       const grid = document.getElementById("ratingGrid");
       grid.innerHTML = "";
@@ -270,8 +301,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = String(i);
-        btn.className =
-          "rating-btn h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-blue-50 font-bold text-sm text-slate-800 flex items-center justify-center";
+        btn.className = "rating-btn h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-blue-50 font-bold text-sm text-slate-800 flex items-center justify-center";
         if (selectedRating === i) btn.classList.add("selected");
         btn.addEventListener("click", () => {
           selectedRating = i;
@@ -282,109 +312,181 @@
       }
     }
 
-    function renderDynamicQuestions() {
-      const container = document.getElementById("dynamicQuestionsContainer");
-      container.innerHTML = "";
-      customQuestions.forEach((q) => {
-        const card = document.createElement("div");
-        card.className = "bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200";
+    function renderQuestionCard(q) {
+      const card = document.createElement("div");
+      card.className = "bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200";
+      const label = document.createElement("label");
+      label.className = "block text-sm sm:text-base font-semibold text-slate-900";
+      label.innerHTML = `${escapeHtml(q.text)} ${q.required ? '<span class="text-rose-600">*</span>' : ""}`;
+      card.appendChild(label);
 
-        const label = document.createElement("label");
-        label.className = "block text-sm sm:text-base font-semibold text-slate-900";
-        label.innerHTML = `${escapeHtml(q.text)} ${q.required ? '<span class="text-rose-600">*</span>' : ""}`;
-        card.appendChild(label);
-
-        if (q.type === "rating10") {
-          const grid = document.createElement("div");
-          grid.className = "mt-3 grid grid-cols-5 sm:grid-cols-10 gap-2";
-          for (let i = 1; i <= 10; i++) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.textContent = String(i);
-            const active = customAnswers[q.id] === i;
-            btn.className = `rating-btn h-10 rounded-xl border font-bold text-sm ${
-              active ? "selected" : "border-slate-300 bg-slate-50 text-slate-800 hover:bg-blue-50"
-            }`;
-            btn.addEventListener("click", () => {
-              customAnswers[q.id] = i;
-              renderDynamicQuestions();
-            });
-            grid.appendChild(btn);
-          }
-          card.appendChild(grid);
-        } else if (q.type === "yesno") {
-          const row = document.createElement("div");
-          row.className = "mt-3 flex gap-3";
-          ["Yes", "No"].forEach((opt) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.textContent = opt;
-            const active = customAnswers[q.id] === opt;
-            btn.className = `px-5 py-2.5 rounded-xl border text-sm font-semibold transition ${
-              active ? "bg-blue-900 text-white border-blue-900" : "bg-slate-50 text-slate-800 border-slate-300 hover:bg-blue-50"
-            }`;
-            btn.addEventListener("click", () => {
-              customAnswers[q.id] = opt;
-              renderDynamicQuestions();
-            });
-            row.appendChild(btn);
+      if (q.type === "rating10") {
+        const grid = document.createElement("div");
+        grid.className = "mt-3 grid grid-cols-5 sm:grid-cols-10 gap-2";
+        for (let i = 1; i <= 10; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = String(i);
+          const active = customAnswers[q.id] === i;
+          btn.className = `rating-btn h-10 rounded-xl border font-bold text-sm ${active ? "selected" : "border-slate-300 bg-slate-50 text-slate-800 hover:bg-blue-50"}`;
+          btn.addEventListener("click", () => {
+            customAnswers[q.id] = i;
+            renderCurrentSectionPage();
           });
-          card.appendChild(row);
-        } else if (q.type === "paragraph") {
-          const ta = document.createElement("textarea");
-          ta.rows = 3;
-          ta.value = customAnswers[q.id] || "";
-          ta.placeholder = "Your answer";
-          ta.className = "mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-800";
-          ta.addEventListener("input", (e) => {
-            customAnswers[q.id] = e.target.value;
-          });
-          card.appendChild(ta);
-        } else if (q.type === "mcq") {
-          const col = document.createElement("div");
-          col.className = "mt-3 space-y-2";
-          (q.options || []).forEach((opt) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            const active = customAnswers[q.id] === opt;
-            btn.className = `w-full text-left px-4 py-2.5 rounded-xl border text-sm font-medium flex items-center gap-3 transition ${
-              active ? "bg-blue-50 border-blue-800 text-blue-950 font-semibold" : "bg-slate-50 border-slate-300 text-slate-800 hover:bg-blue-50/50"
-            }`;
-            btn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${active ? "border-blue-800" : "border-slate-400"}">${active ? '<span class="w-2 h-2 rounded-full bg-blue-800"></span>' : ""}</span><span>${escapeHtml(opt)}</span>`;
-            btn.addEventListener("click", () => {
-              customAnswers[q.id] = opt;
-              renderDynamicQuestions();
-            });
-            col.appendChild(btn);
-          });
-          card.appendChild(col);
-        } else {
-          const inp = document.createElement("input");
-          inp.type = "text";
-          inp.value = customAnswers[q.id] || "";
-          inp.placeholder = "Your answer";
-          inp.className = "mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-800";
-          inp.addEventListener("input", (e) => {
-            customAnswers[q.id] = e.target.value;
-          });
-          card.appendChild(inp);
+          grid.appendChild(btn);
         }
+        card.appendChild(grid);
+      } else if (q.type === "yesno") {
+        const row = document.createElement("div");
+        row.className = "mt-3 flex gap-3";
+        ["Yes", "No"].forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = opt;
+          const active = customAnswers[q.id] === opt;
+          btn.className = `px-5 py-2.5 rounded-xl border text-sm font-semibold transition ${active ? "bg-blue-900 text-white border-blue-900" : "bg-slate-50 text-slate-800 border-slate-300 hover:bg-blue-50"}`;
+          btn.addEventListener("click", () => {
+            customAnswers[q.id] = opt;
+            renderCurrentSectionPage();
+          });
+          row.appendChild(btn);
+        });
+        card.appendChild(row);
+      } else if (q.type === "mcq") {
+        const col = document.createElement("div");
+        col.className = "mt-3 space-y-2";
+        (q.options || []).forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const active = customAnswers[q.id] === opt;
+          btn.className = `w-full text-left px-4 py-2.5 rounded-xl border text-sm font-medium flex items-center gap-3 transition ${active ? "bg-blue-50 border-blue-800 text-blue-950 font-semibold" : "bg-slate-50 border-slate-300 text-slate-800 hover:bg-blue-50/50"}`;
+          btn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${active ? "border-blue-800" : "border-slate-400"}">${active ? '<span class="w-2 h-2 rounded-full bg-blue-800"></span>' : ""}</span><span>${escapeHtml(opt)}</span>`;
+          btn.addEventListener("click", () => {
+            customAnswers[q.id] = opt;
+            renderCurrentSectionPage();
+          });
+          col.appendChild(btn);
+        });
+        card.appendChild(col);
+      } else if (q.type === "checkbox") {
+        const col = document.createElement("div");
+        col.className = "mt-3 space-y-2";
+        const selectedArr = Array.isArray(customAnswers[q.id]) ? customAnswers[q.id] : [];
+        (q.options || []).forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const active = selectedArr.includes(opt);
+          btn.className = `w-full text-left px-4 py-2.5 rounded-xl border text-sm font-medium flex items-center gap-3 transition ${active ? "bg-blue-50 border-blue-800 text-blue-950 font-semibold" : "bg-slate-50 border-slate-300 text-slate-800 hover:bg-blue-50/50"}`;
+          btn.innerHTML = `<span class="w-4 h-4 rounded border-2 flex items-center justify-center ${active ? "bg-blue-900 border-blue-900 text-white" : "border-slate-400 bg-white"}">${active ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ""}</span><span>${escapeHtml(opt)}</span>`;
+          btn.addEventListener("click", () => {
+            const cur = Array.isArray(customAnswers[q.id]) ? [...customAnswers[q.id]] : [];
+            const idx = cur.indexOf(opt);
+            if (idx >= 0) cur.splice(idx, 1); else cur.push(opt);
+            customAnswers[q.id] = cur;
+            renderCurrentSectionPage();
+          });
+          col.appendChild(btn);
+        });
+        card.appendChild(col);
+      } else if (q.type === "paragraph") {
+        const ta = document.createElement("textarea");
+        ta.rows = 3;
+        ta.value = customAnswers[q.id] || "";
+        ta.placeholder = "Your answer";
+        ta.className = "mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-800";
+        ta.addEventListener("input", (e) => { customAnswers[q.id] = e.target.value; });
+        card.appendChild(ta);
+      } else {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = customAnswers[q.id] || "";
+        inp.placeholder = "Your answer";
+        inp.className = "mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-800";
+        inp.addEventListener("input", (e) => { customAnswers[q.id] = e.target.value; });
+        card.appendChild(inp);
+      }
 
-        const err = document.createElement("p");
-        err.id = `err_custom_${q.id}`;
-        err.className = "hidden mt-2 text-xs font-medium text-rose-600";
-        err.textContent = "This question is required.";
-        card.appendChild(err);
-        container.appendChild(card);
-      });
+      const err = document.createElement("p");
+      err.id = `err_custom_${q.id}`;
+      err.className = "hidden mt-2 text-xs font-medium text-rose-600";
+      err.textContent = "This question is required.";
+      card.appendChild(err);
+      return card;
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function renderCurrentSectionPage() {
+      buildSections();
+      const totalPages = sectionsList.length;
+      if (currentPage >= totalPages) currentPage = totalPages - 1;
+
+      const pct = Math.round(((currentPage + 1) / totalPages) * 100);
+      document.getElementById("pageProgressBar").style.width = `${pct}%`;
+      document.getElementById("pageProgressLabel").textContent = `Page ${currentPage + 1} of ${totalPages}`;
+
+      const page1 = document.getElementById("formPage1");
+      const dynContainer = document.getElementById("dynamicSectionContainer");
+      const prevBtn = document.getElementById("prevPageBtn");
+      const nextBtn = document.getElementById("nextPageBtn");
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (currentPage === 0) {
+        page1.classList.remove("hidden");
+        dynContainer.classList.add("hidden");
+      } else {
+        page1.classList.add("hidden");
+        dynContainer.classList.remove("hidden");
+        const sec = sectionsList[currentPage];
+        dynContainer.innerHTML = "";
+
+        const secHeader = document.createElement("div");
+        secHeader.className = "bg-white rounded-2xl border border-slate-200 border-t-4 border-t-blue-900 p-5 sm:p-6 shadow-sm";
+        secHeader.innerHTML = `
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-900 mb-2">Section ${currentPage + 1} of ${totalPages}</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${escapeHtml(sec.title)}</h2>
+          ${sec.description ? `<p class="mt-1.5 text-sm text-slate-600">${escapeHtml(sec.description)}</p>` : ""}
+        `;
+        dynContainer.appendChild(secHeader);
+
+        if (sec.items.length === 0) {
+          const info = document.createElement("div");
+          info.className = "bg-white rounded-2xl p-6 border border-slate-200 shadow-sm text-sm text-slate-600";
+          info.textContent = `Your feedback for Stall #${detectedStallNo} is ready. Click Submit below to record your response.`;
+          dynContainer.appendChild(info);
+        } else {
+          sec.items.forEach((q) => dynContainer.appendChild(renderQuestionCard(q)));
+        }
+      }
+
+      prevBtn.classList.toggle("hidden", currentPage === 0);
+      nextBtn.classList.toggle("hidden", currentPage >= totalPages - 1);
+      submitBtn.classList.toggle("hidden", currentPage < totalPages - 1);
+    }
+
+    function validatePage(pageIdx) {
+      let valid = true;
+      if (pageIdx === 0) {
+        const fullName = document.getElementById("fullName").value.trim();
+        const mobile = document.getElementById("mobileNumber").value.trim();
+        const mostLiked = document.getElementById("mostLiked").value.trim();
+        if (!fullName) { document.getElementById("errFullName").classList.remove("hidden"); valid = false; } else { document.getElementById("errFullName").classList.add("hidden"); }
+        if (!/^[0-9]{10}$/.test(mobile)) { document.getElementById("errMobile").classList.remove("hidden"); valid = false; } else { document.getElementById("errMobile").classList.add("hidden"); }
+        if (!selectedRating || selectedRating < 1 || selectedRating > 10) { document.getElementById("errRating").classList.remove("hidden"); valid = false; } else { document.getElementById("errRating").classList.add("hidden"); }
+        if (!mostLiked) { document.getElementById("errMostLiked").classList.remove("hidden"); valid = false; } else { document.getElementById("errMostLiked").classList.add("hidden"); }
+      } else {
+        const sec = sectionsList[pageIdx];
+        (sec ? sec.items : []).forEach((q) => {
+          const ans = customAnswers[q.id];
+          const errEl = document.getElementById(`err_custom_${q.id}`);
+          const isEmpty = Array.isArray(ans) ? ans.length === 0 : (ans === undefined || ans === null || String(ans).trim() === "");
+          if (q.required && isEmpty) {
+            if (errEl) errEl.classList.remove("hidden");
+            valid = false;
+          } else if (errEl) {
+            errEl.classList.add("hidden");
+          }
+        });
+      }
+      return valid;
     }
 
     async function loadCustomQuestions() {
@@ -401,7 +503,7 @@
           }
         } catch (_) {}
       }
-      renderDynamicQuestions();
+      renderCurrentSectionPage();
     }
 
     async function syncPendingQueue() {
@@ -413,11 +515,7 @@
         try {
           const res = await fetch(
             `${FIREBASE_CONFIG.databaseURL}/reviews/stall_${item.stallNo}/${item.id}.json`,
-            {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(item)
-            }
+            { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) }
           );
           if (!res.ok) remaining.push(item);
         } catch (_) {
@@ -431,11 +529,9 @@
       const allLocal = safeGetLS(STORAGE_KEYS.REVIEWS, []);
       allLocal.push(entry);
       safeSetLS(STORAGE_KEYS.REVIEWS, allLocal);
-
       const queue = safeGetLS(STORAGE_KEYS.QUEUE, []);
       queue.push(entry);
       safeSetLS(STORAGE_KEYS.QUEUE, queue);
-
       await syncPendingQueue();
     }
 
@@ -443,12 +539,13 @@
       document.getElementById("reviewForm").reset();
       selectedRating = null;
       customAnswers = {};
+      currentPage = 0;
       document.getElementById("mobileCounter").textContent = "0 / 10 digits";
       ["errFullName", "errMobile", "errRating", "errMostLiked"].forEach((id) =>
         document.getElementById(id).classList.add("hidden")
       );
       renderRatingButtons();
-      renderDynamicQuestions();
+      renderCurrentSectionPage();
     }
 
     function init() {
@@ -477,13 +574,25 @@
         const digitsOnly = mobileInput.value.replace(/\D/g, "").slice(0, 10);
         mobileInput.value = digitsOnly;
         document.getElementById("mobileCounter").textContent = `${digitsOnly.length} / 10 digits`;
-        if (digitsOnly.length === 10) {
-          document.getElementById("errMobile").classList.add("hidden");
+        if (digitsOnly.length === 10) document.getElementById("errMobile").classList.add("hidden");
+      });
+
+      document.getElementById("nextPageBtn").addEventListener("click", () => {
+        if (!validatePage(currentPage)) return;
+        currentPage += 1;
+        renderCurrentSectionPage();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("prevPageBtn").addEventListener("click", () => {
+        if (currentPage > 0) {
+          currentPage -= 1;
+          renderCurrentSectionPage();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       });
 
       document.getElementById("clearFormBtn").addEventListener("click", resetFormState);
-
       document.getElementById("submitAnotherBtn").addEventListener("click", () => {
         resetFormState();
         document.getElementById("thankYouCard").classList.add("hidden");
@@ -492,52 +601,7 @@
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const fullName = document.getElementById("fullName").value.trim();
-        const mobile = document.getElementById("mobileNumber").value.trim();
-        const mostLiked = document.getElementById("mostLiked").value.trim();
-
-        let valid = true;
-        if (!fullName) {
-          document.getElementById("errFullName").classList.remove("hidden");
-          valid = false;
-        } else {
-          document.getElementById("errFullName").classList.add("hidden");
-        }
-
-        if (!/^[0-9]{10}$/.test(mobile)) {
-          document.getElementById("errMobile").classList.remove("hidden");
-          valid = false;
-        } else {
-          document.getElementById("errMobile").classList.add("hidden");
-        }
-
-        if (!selectedRating || selectedRating < 1 || selectedRating > 10) {
-          document.getElementById("errRating").classList.add("hidden");
-          document.getElementById("errRating").classList.remove("hidden");
-          valid = false;
-        } else {
-          document.getElementById("errRating").classList.add("hidden");
-        }
-
-        if (!mostLiked) {
-          document.getElementById("errMostLiked").classList.remove("hidden");
-          valid = false;
-        } else {
-          document.getElementById("errMostLiked").classList.add("hidden");
-        }
-
-        customQuestions.forEach((q) => {
-          const ans = customAnswers[q.id];
-          const errEl = document.getElementById(`err_custom_${q.id}`);
-          if (q.required && (ans === undefined || ans === null || String(ans).trim() === "")) {
-            if (errEl) errEl.classList.remove("hidden");
-            valid = false;
-          } else if (errEl) {
-            errEl.classList.add("hidden");
-          }
-        });
-
-        if (!valid) return;
+        if (!validatePage(currentPage)) return;
 
         const btn = document.getElementById("submitBtn");
         btn.disabled = true;
@@ -546,10 +610,10 @@
         const entry = {
           id: "rev_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
           stallNo: detectedStallNo,
-          fullName,
-          mobileNumber: mobile,
+          fullName: document.getElementById("fullName").value.trim(),
+          mobileNumber: document.getElementById("mobileNumber").value.trim(),
           ratingOutOf10: selectedRating,
-          mostLiked,
+          mostLiked: document.getElementById("mostLiked").value.trim(),
           customAnswers: { ...customAnswers },
           submittedAt: new Date().toISOString()
         };
@@ -557,7 +621,7 @@
         await saveReview(entry);
 
         btn.disabled = false;
-        btn.textContent = "Submit Feedback";
+        btn.textContent = "Submit";
         document.getElementById("thankYouMsg").textContent =
           `Your review for Stall #${detectedStallNo} has been recorded securely.`;
         form.classList.add("hidden");
