@@ -294,13 +294,19 @@
             <!-- Dynamic Custom Questions (Google Forms Editable Cards) -->
             <div id="questionsList" class="space-y-3.5"></div>
 
-            <!-- Google Forms Floating-Style Add Question Bar -->
+            <!-- Google Forms Toolbar: Add Question & Add Section -->
             <div class="bg-white rounded-xl border border-[#dadce0] p-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
-              <span class="text-xs text-[#5f6368] pl-1">Add a new custom question card to the Bal Mela form</span>
-              <button id="gfAddQuestionBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#673ab7] hover:bg-[#5e35b1] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                Add question
-              </button>
+              <span class="text-xs text-[#5f6368] pl-1">Add a question (including Checkboxes) or a new page Section</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="gfAddSectionBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-[#f0ebf8] text-[#673ab7] border border-[#673ab7] text-xs sm:text-sm font-semibold shadow-sm transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 7h16M4 17h16"/></svg>
+                  Add section
+                </button>
+                <button id="gfAddQuestionBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#673ab7] hover:bg-[#5e35b1] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                  Add question
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -482,7 +488,7 @@
       document.getElementById("kpiTotal").textContent = String(total);
       document.getElementById("kpiAvg").textContent = String(avg);
       document.getElementById("kpiActiveStalls").textContent = `${activeStalls} / ${TOTAL_STALLS}`;
-      document.getElementById("kpiQuestions").textContent = String(customQuestions.length);
+      document.getElementById("kpiQuestions").textContent = String(customQuestions.filter((q) => q.kind !== "section").length);
 
       const filtered = getFilteredReviews();
       document.getElementById("filteredCountLabel").textContent = `Showing ${filtered.length} reviews`;
@@ -499,8 +505,10 @@
         tr.className = "hover:bg-slate-50";
         const customStr = customQuestions
           .map((q) => {
+            if (q.kind === "section") return null;
             const ans = r.customAnswers && r.customAnswers[q.id];
-            return ans !== undefined && ans !== "" ? `${q.text}: ${ans}` : null;
+            const formatted = Array.isArray(ans) ? ans.join(", ") : ans;
+            return formatted !== undefined && formatted !== "" ? `${q.text}: ${formatted}` : null;
           })
           .filter(Boolean)
           .join(" | ");
@@ -528,7 +536,9 @@
         "Submitted At": new Date(r.submittedAt).toLocaleString()
       };
       customQuestions.forEach((q) => {
-        row[q.text] = (r.customAnswers && r.customAnswers[q.id]) || "";
+        if (q.kind === "section") return;
+        const v = r.customAnswers && r.customAnswers[q.id];
+        row[q.text] = Array.isArray(v) ? v.join(", ") : (v || "");
       });
       return row;
     }
@@ -642,7 +652,7 @@
 
     function persistQuestionsQuiet() {
       saveQuestionsToCloud();
-      document.getElementById("kpiQuestions").textContent = String(customQuestions.length);
+      document.getElementById("kpiQuestions").textContent = String(customQuestions.filter((q) => q.kind !== "section").length);
     }
     function persistQuestionsAndRefresh() {
       saveQuestionsToCloud();
@@ -653,6 +663,32 @@
       if (!list) return;
       list.innerHTML = "";
       customQuestions.forEach((q, idx) => {
+        if (q.kind === "section") {
+          const secCard = document.createElement("div");
+          secCard.className = "bg-white rounded-xl border border-[#dadce0] border-t-[8px] border-t-[#673ab7] p-5 shadow-sm space-y-3";
+          secCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded bg-[#673ab7] text-white text-[11px] font-bold">Section Break (New Page)</span>
+              <div class="flex items-center gap-1">
+                <button type="button" class="gf-up-btn px-2 py-1 rounded text-xs text-slate-500 hover:bg-slate-100" title="Move Up">&uarr;</button>
+                <button type="button" class="gf-dn-btn px-2 py-1 rounded text-xs text-slate-500 hover:bg-slate-100" title="Move Down">&darr;</button>
+                <button type="button" class="gf-del-btn p-1.5 rounded-full text-[#5f6368] hover:bg-rose-50 hover:text-rose-600" title="Delete Section">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+            <input type="text" value="${escapeHtml(q.text)}" placeholder="Section title" class="gf-sec-title w-full bg-[#f8f9fa] border-b-2 border-[#dadce0] focus:border-[#673ab7] focus:outline-none px-3 py-2 text-base font-medium text-[#202124] rounded-t" />
+            <input type="text" value="${escapeHtml(q.description || "")}" placeholder="Description (optional)" class="gf-sec-desc w-full border-b border-slate-200 focus:border-[#673ab7] focus:outline-none px-3 py-1.5 text-xs text-[#5f6368]" />
+          `;
+          secCard.querySelector(".gf-sec-title").addEventListener("input", (e) => { customQuestions[idx].text = e.target.value; persistQuestionsQuiet(); });
+          secCard.querySelector(".gf-sec-desc").addEventListener("input", (e) => { customQuestions[idx].description = e.target.value; persistQuestionsQuiet(); });
+          secCard.querySelector(".gf-up-btn").addEventListener("click", () => { if (idx > 0) { const t = customQuestions[idx - 1]; customQuestions[idx - 1] = customQuestions[idx]; customQuestions[idx] = t; persistQuestionsAndRefresh(); } });
+          secCard.querySelector(".gf-dn-btn").addEventListener("click", () => { if (idx < customQuestions.length - 1) { const t = customQuestions[idx + 1]; customQuestions[idx + 1] = customQuestions[idx]; customQuestions[idx] = t; persistQuestionsAndRefresh(); } });
+          secCard.querySelector(".gf-del-btn").addEventListener("click", () => { customQuestions.splice(idx, 1); persistQuestionsAndRefresh(); showToast("Section removed."); });
+          list.appendChild(secCard);
+          return;
+        }
+
         if (!q.options || !Array.isArray(q.options)) q.options = ["Option 1", "Option 2"];
         const card = document.createElement("div");
         card.className = "bg-white rounded-xl border border-[#dadce0] border-l-[6px] border-l-[#4285f4] p-5 shadow-sm space-y-4";
@@ -666,16 +702,17 @@
             `</div>`;
         } else if (q.type === "yesno") {
           previewHtml = `<div class="space-y-2 pt-1 text-xs text-slate-600"><div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full border-2 border-slate-400 inline-block"></span> Yes</div><div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full border-2 border-slate-400 inline-block"></span> No</div></div>`;
-        } else if (q.type === "mcq") {
+        } else if (q.type === "mcq" || q.type === "checkbox") {
+          const shapeClass = q.type === "checkbox" ? "rounded" : "rounded-full";
           previewHtml = `<div class="space-y-2 pt-1">` +
             q.options.map((opt, oi) => `
               <div class="flex items-center gap-2">
-                <span class="w-4 h-4 rounded-full border-2 border-slate-400 shrink-0"></span>
+                <span class="w-4 h-4 ${shapeClass} border-2 border-slate-400 shrink-0"></span>
                 <input type="text" data-opt-idx="${oi}" value="${escapeHtml(opt)}" class="gf-opt-inp flex-1 border-b border-transparent hover:border-slate-300 focus:border-[#673ab7] focus:outline-none py-1 text-sm text-[#202124]" placeholder="Option ${oi + 1}" />
                 ${q.options.length > 1 ? `<button type="button" data-del-opt="${oi}" class="text-slate-400 hover:text-rose-600 text-xs px-1.5" title="Remove option">&times;</button>` : ""}
               </div>
             `).join("") +
-            `<button type="button" class="gf-add-opt mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-[#5f6368] hover:text-[#673ab7]"><span class="w-4 h-4 rounded-full border-2 border-slate-300 inline-block"></span> Add option</button></div>`;
+            `<button type="button" class="gf-add-opt mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-[#5f6368] hover:text-[#673ab7]"><span class="w-4 h-4 ${shapeClass} border-2 border-slate-300 inline-block"></span> Add option</button></div>`;
         } else {
           previewHtml = `<div class="border-b border-dotted border-slate-300 py-2 text-xs text-slate-400 w-2/3">Short-answer text</div>`;
         }
@@ -690,13 +727,16 @@
                 <option value="text" ${q.type === "text" ? "selected" : ""}>Short answer</option>
                 <option value="paragraph" ${q.type === "paragraph" ? "selected" : ""}>Paragraph</option>
                 <option value="mcq" ${q.type === "mcq" ? "selected" : ""}>Multiple choice</option>
+                <option value="checkbox" ${q.type === "checkbox" ? "selected" : ""}>Checkboxes</option>
                 <option value="rating10" ${q.type === "rating10" ? "selected" : ""}>Linear scale (1 to 10)</option>
                 <option value="yesno" ${q.type === "yesno" ? "selected" : ""}>Yes / No</option>
               </select>
             </div>
           </div>
           <div>${previewHtml}</div>
-          <div class="pt-3 border-t border-[#e8eaed] flex items-center justify-end gap-3">
+          <div class="pt-3 border-t border-[#e8eaed] flex items-center justify-end gap-2.5">
+            <button type="button" class="gf-up-btn px-2 py-1 rounded text-xs text-slate-500 hover:bg-slate-100" title="Move Up">&uarr;</button>
+            <button type="button" class="gf-dn-btn px-2 py-1 rounded text-xs text-slate-500 hover:bg-slate-100" title="Move Down">&darr;</button>
             <button type="button" class="gf-dup-btn p-1.5 rounded-full text-[#5f6368] hover:bg-slate-100" title="Duplicate">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
@@ -713,16 +753,8 @@
         `;
 
         const titleInp = card.querySelector(".gf-q-title");
-        titleInp.addEventListener("input", () => {
-          customQuestions[idx].text = titleInp.value;
-          persistQuestionsQuiet();
-        });
-
-        card.querySelector(".gf-q-type").addEventListener("change", (e) => {
-          customQuestions[idx].type = e.target.value;
-          persistQuestionsAndRefresh();
-        });
-
+        titleInp.addEventListener("input", () => { customQuestions[idx].text = titleInp.value; persistQuestionsQuiet(); });
+        card.querySelector(".gf-q-type").addEventListener("change", (e) => { customQuestions[idx].type = e.target.value; persistQuestionsAndRefresh(); });
         card.querySelectorAll(".gf-opt-inp").forEach((inp) => {
           inp.addEventListener("input", () => {
             const oi = Number(inp.getAttribute("data-opt-idx"));
@@ -730,7 +762,6 @@
             persistQuestionsQuiet();
           });
         });
-
         card.querySelectorAll("[data-del-opt]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const oi = Number(btn.getAttribute("data-del-opt"));
@@ -738,7 +769,6 @@
             persistQuestionsAndRefresh();
           });
         });
-
         const addOptBtn = card.querySelector(".gf-add-opt");
         if (addOptBtn) {
           addOptBtn.addEventListener("click", () => {
@@ -746,7 +776,8 @@
             persistQuestionsAndRefresh();
           });
         }
-
+        card.querySelector(".gf-up-btn").addEventListener("click", () => { if (idx > 0) { const t = customQuestions[idx - 1]; customQuestions[idx - 1] = customQuestions[idx]; customQuestions[idx] = t; persistQuestionsAndRefresh(); } });
+        card.querySelector(".gf-dn-btn").addEventListener("click", () => { if (idx < customQuestions.length - 1) { const t = customQuestions[idx + 1]; customQuestions[idx + 1] = customQuestions[idx]; customQuestions[idx] = t; persistQuestionsAndRefresh(); } });
         card.querySelector(".gf-dup-btn").addEventListener("click", () => {
           const copy = JSON.parse(JSON.stringify(customQuestions[idx]));
           copy.id = "q_" + Date.now();
@@ -754,18 +785,15 @@
           persistQuestionsAndRefresh();
           showToast("Question duplicated.");
         });
-
         card.querySelector(".gf-del-btn").addEventListener("click", () => {
           customQuestions.splice(idx, 1);
           persistQuestionsAndRefresh();
           showToast("Question removed.");
         });
-
         card.querySelector(".gf-req-chk").addEventListener("change", (e) => {
           customQuestions[idx].required = e.target.checked;
           persistQuestionsAndRefresh();
         });
-
         list.appendChild(card);
       });
     }
@@ -863,8 +891,14 @@
       document.getElementById("qrSearchInput").addEventListener("input", renderQrGrid);
       document.getElementById("printAllQrsBtn").addEventListener("click", () => window.print());
 
+      document.getElementById("gfAddSectionBtn").addEventListener("click", async () => {
+        customQuestions.push({ id: "sec_" + Date.now(), kind: "section", text: "Section Title", description: "" });
+        await saveQuestionsToCloud();
+        renderAll();
+        showToast("Section break added & synced!");
+      });
       document.getElementById("gfAddQuestionBtn").addEventListener("click", async () => {
-        customQuestions.push({ id: "q_" + Date.now(), text: "Untitled Question", type: "text", required: true, options: ["Option 1", "Option 2"] });
+        customQuestions.push({ id: "q_" + Date.now(), kind: "question", text: "Untitled Question", type: "text", required: true, options: ["Option 1", "Option 2"] });
         await saveQuestionsToCloud();
         renderAll();
         showToast("Question card added & synced!");
